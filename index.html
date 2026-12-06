@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Market — Catálogo y Pedidos</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-soft: #eef6f0;
+      --text: #16221b;
+      --muted: #5c6d63;
+      --border: #e1eae4;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-light: #dcfce7;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-light: #ffedd5;
+      --shadow: 0 10px 28px rgba(22, 34, 27, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; }
+    .brand-badge { background: var(--green); color: #fff; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 1.1rem; }
+    .brand-sub { display: block; font-size: 0.75rem; font-weight: 600; color: var(--green-dark); }
+    .search-wrap { flex: 1; min-width: 220px; max-width: 420px; }
+    .search-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 0.92rem; color: var(--text); outline: none; }
+    .search-input:focus { border-color: var(--green); background: #fff; }
+    .cart-pill { background: var(--orange); color: #fff; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+    .cart-pill:hover { background: var(--orange-dark); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    .hero {
+      background: linear-gradient(120deg, #ffffff 0%, #ffffff 55%, var(--green) 55%, var(--green-dark) 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero-tag { display: inline-block; background: var(--orange-light); color: var(--orange-dark); font-weight: 700; font-size: 0.78rem; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); line-height: 1.15; margin-bottom: 12px; }
+    .hero h1 span { color: var(--green); }
+    .hero p { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; max-width: 52ch; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn { border: none; border-radius: 12px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { background: var(--orange-dark); }
+    .btn-soft { background: var(--surface-soft); color: var(--green-dark); }
+    .btn-soft:hover { background: var(--green-light); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--green); }
+
+    .hero-card { background: #ffffff; border-radius: 20px; padding: 22px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12); }
+    .hero-card h3 { font-size: 1rem; margin-bottom: 10px; }
+    .delivery-list { list-style: none; display: grid; gap: 8px; font-size: 0.88rem; }
+    .delivery-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+    .badge-free { background: var(--green-light); color: var(--green-dark); font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
+    .badge-fee { background: var(--orange-light); color: var(--orange-dark); font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
+
+    .categories-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .cat-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .main-grid { display: grid; grid-template-columns: 1fr 350px; gap: 24px; align-items: start; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .section-head h2 { font-size: 1.3rem; }
+    .section-head span { font-size: 0.85rem; color: var(--muted); }
+
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .icon-box { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-soft); display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0; }
+    .tag { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); text-transform: uppercase; }
+    .tag.anchor { background: var(--orange-light); color: var(--orange-dark); }
+    .card-cat { font-size: 0.75rem; font-weight: 700; color: var(--green-dark); text-transform: uppercase; }
+    .card h3 { font-size: 1.05rem; margin-top: 2px; }
+    .card p { font-size: 0.86rem; color: var(--muted); }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .price { font-size: 1.2rem; font-weight: 800; }
+    .unit { font-size: 0.78rem; color: var(--muted); }
+
+    .cart-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); position: sticky; top: 84px; }
+    .cart-panel h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .cart-items { display: grid; gap: 10px; max-height: 280px; overflow-y: auto; margin-bottom: 16px; }
+    .cart-empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.9rem; background: var(--bg); border-radius: 12px; }
+    .cart-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+    .cart-item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+    .cart-item-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); }
+    .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-weight: 800; cursor: pointer; }
+    .qty-btn:hover { background: var(--green-light); }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+    .field select, .field input { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; color: var(--text); }
+
+    .totals { border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px; display: grid; gap: 6px; font-size: 0.9rem; }
+    .total-line { display: flex; justify-content: space-between; }
+    .total-final { font-size: 1.12rem; font-weight: 800; color: var(--green-dark); padding-top: 4px; }
+
+    .summary-box { margin-top: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 0.8rem; white-space: pre-line; max-height: 170px; overflow-y: auto; }
+    .panel-actions { display: grid; gap: 8px; margin-top: 12px; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.2s ease; z-index: 50; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; background: var(--surface); }
+      .main-grid { grid-template-columns: 1fr; }
+      .cart-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">🛒</div>
+        <div>
+          Mini Market
+          <span class="brand-sub">Combos · Carnes · Frutas y Verduras · Granero</span>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Buscar combo, fruta, carne o producto..." />
+      </div>
+      <a href="#carrito" class="cart-pill">🧺 Pedido (<span id="headerCartCount">0</span>)</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="hero-tag">Catálogo Mini Market · Pedidos por unidades</span>
+        <h1>Frescura y surtido para tu hogar en <span>Mini Market</span>.</h1>
+        <p>Elige entre nuestros 4 combos armados o suma productos sueltos por unidad. Arma tu pedido aquí y envíalo listo a WhatsApp en segundos.</p>
+        <div class="hero-actions">
+          <button class="btn btn-green" onclick="selectCategory('combos')">Ver Combos</button>
+          <button class="btn btn-orange" onclick="selectCategory('all')">Ver Todo el Catálogo</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>🚚 Tarifas de domicilio</h3>
+        <ul class="delivery-list">
+          <li><span>Zona cercana (local)</span><span class="badge-free">Gratis ($0)</span></li>
+          <li><span>Puntos medios</span><span class="badge-fee">$2.000 – $7.000</span></li>
+          <li><span>Puntos lejanos</span><span class="badge-fee">$7.000 – $15.000</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="categories-bar" id="categoriesBar">
+      <button class="cat-btn active" data-cat="all">Todos</button>
+      <button class="cat-btn" data-cat="combos">Combos</button>
+      <button class="cat-btn" data-cat="carnes">Carnes</button>
+      <button class="cat-btn" data-cat="frutas">Frutas y Verduras</button>
+      <button class="cat-btn" data-cat="granero">Granero</button>
+    </div>
+
+    <div class="main-grid">
+      <section>
+        <div class="section-head">
+          <h2 id="sectionTitle">Catálogo</h2>
+          <span id="resultsCount"></span>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      </section>
+
+      <aside class="cart-panel" id="carrito">
+        <h2>
+          <span>Tu pedido</span>
+          <span id="panelCartCount" style="font-size: 0.85rem; color: var(--muted);">0 ítems</span>
+        </h2>
+        <div class="cart-items" id="cartItems"></div>
+
+      <div class="field">
+          <label for="deliveryZone">Tipo de entrega</label>
+          <select id="deliveryZone">
+            <option value="Domicilio">Domicilio</option>
+            <option value="Punto físico">Punto físico</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="paymentMethod">Método de pago</label>
+          <select id="paymentMethod">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Nequi">Nequi</option>
+            <option value="Llaves Breve">Llaves Breve</option>
+            <option value="Transferencia / Tarjeta">Transferencia / Tarjeta</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="customerNote">Nombre o dirección (opcional)</label>
+          <input id="customerNote" type="text" placeholder="Ej: Juan · Barrio / punto de referencia" />
+        </div>
+
+        <div class="totals">
+          <div class="total-line"><span>Subtotal</span><strong id="subtotalText">$0</strong></div>
+          <div class="total-line"><span>Domicilio</span><strong id="deliveryText">$0</strong></div>
+          <div class="total-line total-final"><span>Total a pagar</span><span id="totalText">$0</span></div>
+        </div>
+
+        <div class="summary-box" id="summaryBox">Agrega productos para generar el resumen del pedido.</div>
+
+        <div class="panel-actions">
+          <button class="btn btn-green" onclick="sendWhatsApp()">Enviar pedido por WhatsApp</button>
+          <button class="btn btn-outline" onclick="copySummary()">Copiar resumen</button>
+          <button class="btn btn-soft" onclick="clearCart()">Vaciar carrito</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    const CATALOGO = [
+      {
+        id: "combo-chico",
+        name: "Combo Chico",
+        category: "combos",
+        price: 14000,
+        unit: "combo",
+        tag: "Entrada",
+        icon: "🧺",
+        desc: "1 piña, 2 tomates, 2 cebollas y 1 unidad de arroz."
+      },
+      {
+        id: "combo-mediano",
+        name: "Combo Mediano",
+        category: "combos",
+        price: 24000,
+        unit: "combo",
+        tag: "Más elegido",
+        icon: "🛍️",
+        desc: "1 sandía, 1 piña, 3 tomates, 3 cebollas y 2 unidades de granero."
+      },
+      {
+        id: "combo-grande",
+        name: "Combo Grande",
+        category: "combos",
+        price: 36000,
+        unit: "combo",
+        tag: "Familiar",
+        icon: "📦",
+        desc: "1 sandía, 2 piñas, 5 tomates, 5 cebollas, 3 verduras y 3 granero."
+      },
+      {
+        id: "combo-especial",
+        name: "Combo Especial",
+        category: "combos",
+        price: 58000,
+        unit: "combo",
+        tag: "Especial",
+        icon: "⭐",
+        desc: "1 sandía, 2 piñas, 2 frutas extra, 6 tomates, 6 cebollas, 4 verduras, 4 granero y 1 filete (500 g)."
+      },
+      {
+        id: "filete-pescado-500g",
+        name: "Filete de pescado (500 g)",
+        category: "carnes",
+        price: 16000,
+        unit: "unidad (500 g)",
+        tag: "Fresco",
+        icon: "🐟",
+        desc: "Porción de 500 g lista para preparar."
+      },
+      {
+        id: "pollo-entero",
+        name: "Pollo campestre",
+        category: "carnes",
+        price: 22000,
+        unit: "unidad",
+        tag: "",
+        icon: "🍗",
+        desc: "Unidad entera de prueba para el catálogo."
+      },
+      {
+        id: "sandia-unidad",
+        name: "Sandía",
+        category: "frutas",
+        price: 6000,
+        unit: "unidad",
+        tag: "Temporada",
+        icon: "🍉",
+        desc: "Sandía fresca por unidad."
+      },
+      {
+        id: "pina-unidad",
+        name: "Piña",
+        category: "frutas",
+        price: 4000,
+        unit: "unidad",
+        tag: "",
+        icon: "🍍",
+        desc: "Piña madura por unidad."
+      },
+      {
+        id: "tomate-unidad",
+        name: "Tomate de mesa",
+        category: "frutas",
+        price: 1200,
+        unit: "unidad",
+        tag: "",
+        icon: "🍅",
+        desc: "Tomate fresco contado por unidad."
+      },
+      {
+        id: "arroz-unidad",
+        name: "Arroz (paquete)",
+        category: "granero",
+        price: 2700,
+        unit: "unidad",
+        tag: "Básico",
+        icon: "🌾",
+        desc: "Paquete de arroz para el hogar."
+      },
+      {
+        id: "panela-unidad",
+        name: "Panela",
+        category: "granero",
+        price: 3200,
+        unit: "unidad",
+        tag: "",
+        icon: "🟫",
+        desc: "Unidad de panela tradicional."
+      }
+    ];
+
+    const CATEGORY_LABELS = {
+      all: "Todos los productos",
+      combos: "Combos",
+      carnes: "Carnes",
+      frutas: "Frutas y Verduras",
+      granero: "Granero"
+    };
+
+    const WHATSAPP_NUMBER = "";
+
+    let currentCategory = "all";
+    let searchQuery = "";
+    let cart = [];
+
+    const productsGrid = document.getElementById("productsGrid");
+    const sectionTitle = document.getElementById("sectionTitle");
+    const resultsCount = document.getElementById("resultsCount");
+    const searchInput = document.getElementById("searchInput");
+    const cartItemsEl = document.getElementById("cartItems");
+    const headerCartCount = document.getElementById("headerCartCount");
+    const panelCartCount = document.getElementById("panelCartCount");
+    const subtotalText = document.getElementById("subtotalText");
+    const deliveryText = document.getElementById("deliveryText");
+    const totalText = document.getElementById("totalText");
+    const summaryBox = document.getElementById("summaryBox");
+    const deliveryZone = document.getElementById("deliveryZone");
+    const paymentMethod = document.getElementById("paymentMethod");
+    const customerNote = document.getElementById("customerNote");
+    const toastEl = document.getElementById("toast");
+
+    function formatCOP(amount) {
+      return "$" + Number(amount || 0).toLocaleString("es-CO");
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cat === cat);
+      });
+      renderProducts();
+      document.getElementById("categoriesBar").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderProducts() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = CATALOGO.filter((item) => {
+        const matchCat = currentCategory === "all" || item.category === currentCategory;
+        const matchText =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      sectionTitle.textContent = CATEGORY_LABELS[currentCategory] || "Catálogo";
+      const labelOpcion = filtered.length === 1 ? "opción" : "opciones";
+      resultsCount.textContent = filtered.length + " " + labelOpcion;
+
+      if (filtered.length === 0) {
+        productsGrid.innerHTML = "<div class='card' style='grid-column: 1 / -1;'><p>No encontramos productos.</p></div>";
+        return;
+      }
+
+      productsGrid.innerHTML = filtered.map((item) => {
+        const isAnchor = item.tag.toLowerCase() === "ancla";
+        const tagClass = isAnchor ? "tag anchor" : "tag";
+        const tagHtml = item.tag ? "<span class='" + tagClass + "'>" + item.tag + "</span>" : "";
+        const catText = CATEGORY_LABELS[item.category] || item.category;
+        return (
+          "<article class='card'>" +
+            "<div>" +
+              "<div class='card-top'>" +
+                "<div class='icon-box'>" + (item.icon || "🛒") + "</div>" +
+                tagHtml +
+              "</div>" +
+              "<div class='card-cat' style='margin-top: 10px;'>" + catText + "</div>" +
+              "<h3>" + item.name + "</h3>" +
+              "<p style='margin-top: 4px;'>" + item.desc + "</p>" +
+            "</div>" +
+            "<div>" +
+              "<div class='price-row'>" +
+                "<span class='price'>" + formatCOP(item.price) + "</span>" +
+                "<span class='unit'>por " + item.unit + "</span>" +
+              "</div>" +
+              "<button class='btn btn-green' style='width: 100%; margin-top: 10px;' onclick=\"addToCart('" + item.id + "')\">Agregar al pedido</button>" +
+            "</div>" +
+          "</article>"
+        );
+      }).join("");
+    }
+
+    function addToCart(id) {
+      const prod = CATALOGO.find((p) => p.id === id);
+      if (!prod) return;
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1 });
+      }
+      renderCart();
+      showToast("Agregado: " + prod.name);
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+      showToast("Carrito vacío");
+    }
+
+    function buildSummaryText() {
+      if (cart.length === 0) {
+        return "Agrega productos para generar el resumen del pedido.";
+      }
+      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const delivery = Number(deliveryZone.value || 0);
+      const total = subtotal + delivery;
+      const lines = [
+        "PEDIDO MINI MARKET",
+        "",
+        ...cart.map((item) => "- " + item.qty + " x " + item.name + " (" + formatCOP(item.price * item.qty) + ")"),
+        "",
+        "Subtotal: " + formatCOP(subtotal),
+        "Domicilio: " + (delivery === 0 ? "Gratis ($0)" : formatCOP(delivery)),
+        "Total: " + formatCOP(total),
+        "Pago: " + paymentMethod.value
+      ];
+      if (customerNote.value.trim()) {
+        lines.push("Datos: " + customerNote.value.trim());
+      }
+      return lines.join("\n");
+    }
+
+    function renderCart() {
+      const totalUnits = cart.reduce((acc, item) => acc + item.qty, 0);
+      headerCartCount.textContent = totalUnits;
+      panelCartCount.textContent = totalUnits + (totalUnits === 1 ? " unidad" : " unidades");
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = "<div class='cart-empty'>Aún no has agregado productos o combos.</div>";
+      } else {
+        cartItemsEl.innerHTML = cart.map((item) => (
+          "<div class='cart-item'>" +
+            "<div class='cart-item-top'><span>" + item.name + "</span><span>" + formatCOP(item.price * item.qty) + "</span></div>" +
+            "<div class='cart-item-bottom'><span>" + formatCOP(item.price) + " c/u</span>" +
+              "<div class='qty-controls'>" +
+                "<button class='qty-btn' onclick=\"changeQty('" + item.id + "', -1)\">-</button>" +
+                "<span>" + item.qty + "</span>" +
+                "<button class='qty-btn' onclick=\"changeQty('" + item.id + "', 1)\">+</button>" +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        )).join("");
+      }
+
+      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const delivery = Number(deliveryZone.value || 0);
+      const total = subtotal + delivery;
+
+      subtotalText.textContent = formatCOP(subtotal);
+      deliveryText.textContent = delivery === 0 ? "Gratis ($0)" : formatCOP(delivery);
+      totalText.textContent = formatCOP(total);
+      summaryBox.textContent = buildSummaryText();
+    }
+
+    function copySummary() {
+      if (cart.length === 0) {
+        showToast("Primero agrega algo al pedido");
+        return;
+      }
+      navigator.clipboard.writeText(buildSummaryText()).then(() => {
+        showToast("Resumen copiado");
+      });
+    }
+
+    function sendWhatsApp() {
+      if (cart.length === 0) {
+        showToast("Primero agrega algo al pedido");
+        return;
+      }
+      const encoded = encodeURIComponent(buildSummaryText());
+      const url = WHATSAPP_NUMBER
+        ? "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encoded
+        : "https://wa.me/?text=" + encoded;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectCategory(btn.dataset.cat));
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    deliveryZone.addEventListener("change", renderCart);
+    paymentMethod.addEventListener("change", renderCart);
+    customerNote.addEventListener("input", renderCart);
+
+    renderProducts();
+    renderCart();
+  </script>
+  </body>
+</html>
