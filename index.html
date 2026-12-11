@@ -181,9 +181,8 @@
       <div class="hero-card">
         <h3>🚚 Tarifas de domicilio</h3>
         <ul class="delivery-list">
-          <li><span>Zona cercana (local)</span><span class="badge-free">Gratis ($0)</span></li>
-          <li><span>Puntos medios</span><span class="badge-fee">$2.000 – $7.000</span></li>
-          <li><span>Puntos lejanos</span><span class="badge-fee">$7.000 – $15.000</span></li>
+          <li><span>Puntos cercanos</span><span class="badge-free">Gratis</span></li>
+          <li><span>Puntos medios o veredas lejanas</span><span class="badge-fee">$5.000 – $15.000</span></li>
         </ul>
       </div>
     </section>
@@ -231,8 +230,13 @@
         </div>
 
         <div class="field">
-          <label for="customerNote">Nombre o dirección (opcional)</label>
-          <input id="customerNote" type="text" placeholder="Ej: Juan · Barrio / punto de referencia" />
+          <label for="customerName">Nombre de la persona</label>
+          <input id="customerName" type="text" placeholder="Ej: Juan Pérez" />
+        </div>
+
+        <div class="field" id="addressField">
+          <label for="customerAddress">Dirección de residencia</label>
+          <input id="customerAddress" type="text" placeholder="Ej: Calle 10 # 5-20, barrio..." />
         </div>
 
         <div class="totals">
@@ -375,7 +379,7 @@
       granero: "Granero"
     };
 
-    const WHATSAPP_NUMBER = "15551415340";
+    const WHATSAPP_NUMBER = "";
 
     let currentCategory = "all";
     let searchQuery = "";
@@ -394,7 +398,9 @@
     const summaryBox = document.getElementById("summaryBox");
     const deliveryZone = document.getElementById("deliveryZone");
     const paymentMethod = document.getElementById("paymentMethod");
-    const customerNote = document.getElementById("customerNote");
+    const customerName = document.getElementById("customerName");
+    const customerAddress = document.getElementById("customerAddress");
+    const addressField = document.getElementById("addressField");
     const toastEl = document.getElementById("toast");
 
     function formatCOP(amount) {
@@ -510,12 +516,22 @@
         "Subtotal: " + formatCOP(subtotal),
         "Domicilio: " + (delivery === 0 ? "Gratis ($0)" : formatCOP(delivery)),
         "Total: " + formatCOP(total),
+        "Entrega: " + deliveryZone.value,
         "Pago: " + paymentMethod.value
       ];
-      if (customerNote.value.trim()) {
-        lines.push("Datos: " + customerNote.value.trim());
+      if (customerName.value.trim()) {
+        lines.push("Nombre: " + customerName.value.trim());
+      }
+      if (deliveryZone.value === "Domicilio" && customerAddress.value.trim()) {
+        lines.push("Dirección: " + customerAddress.value.trim());
       }
       return lines.join("\n");
+    }
+
+    function updateDeliveryFields() {
+      const isHomeDelivery = deliveryZone.value === "Domicilio";
+      addressField.hidden = !isHomeDelivery;
+      renderCart();
     }
 
     function renderCart() {
@@ -581,11 +597,13 @@
       renderProducts();
     });
 
-    deliveryZone.addEventListener("change", renderCart);
+    deliveryZone.addEventListener("change", updateDeliveryFields);
     paymentMethod.addEventListener("change", renderCart);
-    customerNote.addEventListener("input", renderCart);
+    customerName.addEventListener("input", renderCart);
+    customerAddress.addEventListener("input", renderCart);
 
     renderProducts();
+    updateDeliveryFields();
     renderCart();
   </script>
   </body>
