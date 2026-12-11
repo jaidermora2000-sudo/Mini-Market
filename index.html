@@ -101,7 +101,7 @@
     .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 28px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .icon-box { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-soft); display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0; }
+    .icon-box { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--green-light), var(--orange-light)); box-shadow: inset 0 0 0 1px rgba(22, 34, 27, 0.04), 0 8px 18px rgba(22, 34, 27, 0.08); display: grid; place-items: center; font-size: 2rem; line-height: 1; flex-shrink: 0; }
     .tag { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); text-transform: uppercase; }
     .tag.anchor { background: var(--orange-light); color: var(--orange-dark); }
     .card-cat { font-size: 0.75rem; font-weight: 700; color: var(--green-dark); text-transform: uppercase; }
@@ -125,6 +125,8 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
     .field select, .field input { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; color: var(--text); }
+    .payment-details { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 0.88rem; color: var(--text); }
+    .payment-details strong { color: var(--green-dark); }
 
     .totals { border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px; display: grid; gap: 6px; font-size: 0.9rem; }
     .total-line { display: flex; justify-content: space-between; }
@@ -162,7 +164,7 @@
   <main class="container">
     <section class="hero">
       <div>
-        <span class="hero-tag">Catálogo Mini Market · Pedidos por unidades</span>
+        <span class="hero-tag">Horario de atención: 7:00 AM a 5:00 PM</span>
         <h1>Frescura y surtido para tu hogar en <span>Mini Market</span>.</h1>
         <p>Elige entre nuestros 4 combos armados o suma productos sueltos por unidad. Arma tu pedido aquí y envíalo listo a WhatsApp en segundos.</p>
         <div class="hero-actions">
@@ -205,9 +207,9 @@
         </div>
 
         <div class="field" id="deliveryAreaField">
-          <label for="deliveryArea">Vereda de entrega</label>
+          <label for="deliveryArea">Ubicación de entrega</label>
           <select id="deliveryArea">
-            <option value="">Selecciona una vereda</option>
+            <option value="">Selecciona tu ubicación</option>
           </select>
         </div>
 
@@ -218,6 +220,7 @@
             <option value="Nequi">Nequi</option>
             <option value="Llaves Breve">Llaves Breve</option>
           </select>
+          <div class="payment-details" id="paymentDetails">Pago en efectivo</div>
         </div>
 
         <div class="field">
@@ -226,8 +229,8 @@
         </div>
 
         <div class="field" id="addressField">
-          <label for="customerAddress">Dirección de residencia</label>
-          <input id="customerAddress" type="text" placeholder="Ej: Calle 10 # 5-20, barrio..." />
+          <label for="customerAddress">Instrucciones para llegar a tu casa</label>
+          <input id="customerAddress" type="text" placeholder="Ej: Casa rosa al lado del puente, barrio Belén" />
         </div>
 
         <div class="totals">
@@ -371,6 +374,7 @@
     };
 
     const DELIVERY_AREAS = [
+      { name: "Guaitarilla y alrededores", region: "Entorno urbano", fee: 0 },
       { name: "San Germán", region: "Entorno urbano", fee: 2000 },
       { name: "El Cabuyo", region: "Entorno urbano", fee: 6000 },
       { name: "Cuatro Esquinas", region: "Entorno urbano", fee: 0 },
@@ -382,13 +386,13 @@
       { name: "La Esperanza", region: "Zona intermedia", fee: 4000 },
       { name: "Buenos Aires", region: "Zona intermedia", fee: 4000 },
       { name: "San Nicolás", region: "Zona periférica", fee: 14000 },
-      { name: "San Antonio", region: "Zona periférica", fee: 15000 },
+      { name: "San Antonio", region: "Zona periférica", fee: 14000 },
       { name: "La Victoria", region: "Zona periférica", fee: 13000 },
       { name: "San Alejandro", region: "Zona periférica", fee: 12000 },
-      { name: "Alex", region: "Zona periférica", fee: 15000 },
+      { name: "Alex", region: "Zona periférica", fee: 14000 },
       { name: "Paramillo", region: "Zona periférica", fee: 13000 },
       { name: "México", region: "Zona periférica", fee: 14000 },
-      { name: "Villa Nueva", region: "Zona periférica", fee: 15000 }
+      { name: "Villa Nueva", region: "Zona periférica", fee: 14000 }
     ];
 
     const WHATSAPP_NUMBER = "";
@@ -412,6 +416,7 @@
     const deliveryArea = document.getElementById("deliveryArea");
     const deliveryAreaField = document.getElementById("deliveryAreaField");
     const paymentMethod = document.getElementById("paymentMethod");
+    const paymentDetails = document.getElementById("paymentDetails");
     const customerName = document.getElementById("customerName");
     const customerAddress = document.getElementById("customerAddress");
     const addressField = document.getElementById("addressField");
@@ -436,7 +441,7 @@
         );
       }).join("");
 
-      deliveryArea.innerHTML = "<option value=''>Selecciona una vereda</option>" + options;
+      deliveryArea.innerHTML = "<option value=''>Selecciona tu ubicación</option>" + options;
     }
 
     function getDeliveryFee() {
@@ -452,6 +457,16 @@
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function updatePaymentDetails() {
+      if (paymentMethod.value === "Nequi") {
+        paymentDetails.innerHTML = "<strong>Nequi:</strong> 3158946012";
+      } else if (paymentMethod.value === "Llaves Breve") {
+        paymentDetails.innerHTML = "<strong>Llave Breve:</strong> @NIS796";
+      } else {
+        paymentDetails.textContent = "Pago en efectivo";
+      }
     }
 
     function selectCategory(cat) {
@@ -547,7 +562,7 @@
       }
       const delivery = getDeliveryFee();
       if (delivery === null) {
-        return "Selecciona una vereda con tarifa para calcular el domicilio y el total.";
+        return "Selecciona una ubicación con tarifa para calcular el domicilio y el total.";
       }
       const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
       const total = subtotal + delivery;
@@ -562,14 +577,19 @@
         "Entrega: " + deliveryZone.value,
         "Pago: " + paymentMethod.value
       ];
+      if (paymentMethod.value === "Nequi") {
+        lines.push("Número Nequi: 3158946012");
+      } else if (paymentMethod.value === "Llaves Breve") {
+        lines.push("Llave Breve: @NIS796");
+      }
       if (deliveryZone.value === "Domicilio") {
-        lines.push("Vereda: " + deliveryArea.value);
+        lines.push("Ubicación: " + deliveryArea.value);
       }
       if (customerName.value.trim()) {
         lines.push("Nombre: " + customerName.value.trim());
       }
       if (deliveryZone.value === "Domicilio" && customerAddress.value.trim()) {
-        lines.push("Dirección: " + customerAddress.value.trim());
+        lines.push("Cómo llegar: " + customerAddress.value.trim());
       }
       return lines.join("\n");
     }
@@ -612,7 +632,7 @@
 
       subtotalText.textContent = formatCOP(subtotal);
       deliveryText.textContent = delivery === null
-        ? (cart.length === 0 ? "—" : "Selecciona una vereda")
+        ? (cart.length === 0 ? "—" : "Selecciona tu ubicación")
         : (delivery === 0 ? "Gratis ($0)" : formatCOP(delivery));
       totalText.textContent = total === null
         ? (cart.length === 0 ? formatCOP(0) : "Por calcular")
@@ -622,7 +642,7 @@
 
     function validateDeliverySelection() {
       if (getDeliveryFee() === null) {
-        showToast("Selecciona una vereda para calcular el domicilio");
+        showToast("Selecciona tu ubicación para calcular el domicilio");
         return false;
       }
       return true;
@@ -663,13 +683,17 @@
 
     deliveryZone.addEventListener("change", updateDeliveryFields);
     deliveryArea.addEventListener("change", renderCart);
-    paymentMethod.addEventListener("change", renderCart);
+    paymentMethod.addEventListener("change", () => {
+      updatePaymentDetails();
+      renderCart();
+    });
     customerName.addEventListener("input", renderCart);
     customerAddress.addEventListener("input", renderCart);
 
     renderDeliveryAreas();
     renderProducts();
     updateDeliveryFields();
+    updatePaymentDetails();
     renderCart();
   </script>
   </body>
