@@ -110,6 +110,7 @@
     .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
     .price { font-size: 1.2rem; font-weight: 800; }
     .unit { font-size: 0.78rem; color: var(--muted); }
+    .minimum-order { font-size: 0.78rem; color: var(--green-dark); font-weight: 700; margin-top: 5px; }
 
     .cart-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); position: sticky; top: 84px; }
     .cart-panel h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
@@ -117,6 +118,8 @@
     .cart-empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.9rem; background: var(--bg); border-radius: 12px; }
     .cart-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
     .cart-item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+    .remove-item { border: 0; border-radius: 6px; padding: 0 6px; background: transparent; color: #b91c1c; font-size: 1.1rem; line-height: 1.2; cursor: pointer; }
+    .remove-item:hover { background: #fee2e2; }
     .cart-item-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); }
     .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
     .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); font-weight: 800; cursor: pointer; }
@@ -339,6 +342,7 @@
         category: "frutas",
         price: 1200,
         unit: "unidad",
+        minQty: 3,
         tag: "",
         icon: "🍅",
         desc: "Tomate fresco contado por unidad."
@@ -520,6 +524,7 @@
                 "<span class='price'>" + formatCOP(item.price) + "</span>" +
                 "<span class='unit'>por " + item.unit + "</span>" +
               "</div>" +
+              (item.minQty > 1 ? "<p class='minimum-order'>Pedido mínimo: " + item.minQty + " unidades</p>" : "") +
               "<button class='btn btn-green' style='width: 100%; margin-top: 10px;' onclick=\"addToCart('" + item.id + "')\">Agregar al pedido</button>" +
             "</div>" +
           "</article>"
@@ -534,20 +539,35 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...prod, qty: 1 });
+        cart.push({ ...prod, qty: prod.minQty || 1 });
       }
       renderCart();
-      showToast("Agregado: " + prod.name);
+      showToast("Agregado: " + prod.name + (prod.minQty > 1 ? " (mínimo " + prod.minQty + ")" : ""));
     }
 
     function changeQty(id, delta) {
       const idx = cart.findIndex((c) => c.id === id);
       if (idx === -1) return;
+      const minQty = cart[idx].minQty || 1;
+      if (delta < 0 && cart[idx].qty <= minQty) {
+        cart.splice(idx, 1);
+        renderCart();
+        return;
+      }
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) {
         cart.splice(idx, 1);
       }
       renderCart();
+    }
+
+    function removeFromCart(id) {
+      const idx = cart.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      const removedItem = cart[idx];
+      cart.splice(idx, 1);
+      renderCart();
+      showToast(removedItem.name + " retirado del pedido");
     }
 
     function clearCart() {
@@ -614,10 +634,10 @@
       } else {
         cartItemsEl.innerHTML = cart.map((item) => (
           "<div class='cart-item'>" +
-            "<div class='cart-item-top'><span>" + item.name + "</span><span>" + formatCOP(item.price * item.qty) + "</span></div>" +
-            "<div class='cart-item-bottom'><span>" + formatCOP(item.price) + " c/u</span>" +
+            "<div class='cart-item-top'><span>" + item.name + "</span><span>" + formatCOP(item.price * item.qty) + "</span><button class='remove-item' type='button' title='Quitar este producto' aria-label='Quitar este producto' onclick=\"removeFromCart('" + item.id + "')\">×</button></div>" +
+            "<div class='cart-item-bottom'><span>" + formatCOP(item.price) + " c/u" + (item.minQty > 1 ? " · mínimo " + item.minQty : "") + "</span>" +
               "<div class='qty-controls'>" +
-                "<button class='qty-btn' onclick=\"changeQty('" + item.id + "', -1)\">-</button>" +
+                "<button class='qty-btn' title='" + (item.qty <= (item.minQty || 1) ? "Quitar del pedido" : "Restar una unidad") + "' onclick=\"changeQty('" + item.id + "', -1)\">-</button>" +
                 "<span>" + item.qty + "</span>" +
                 "<button class='qty-btn' onclick=\"changeQty('" + item.id + "', 1)\">+</button>" +
               "</div>" +
