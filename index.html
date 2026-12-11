@@ -78,6 +78,11 @@
     .hero h1 span { color: var(--green); }
     .hero p { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; max-width: 52ch; }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .delivery-banner { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; padding: 11px 16px; border: 1px solid #bbf7d0; border-radius: 14px; background: var(--surface-soft); color: var(--green-dark); }
+    .delivery-banner-icon { font-size: 1.7rem; line-height: 1; }
+    .delivery-banner strong, .delivery-banner small { display: block; }
+    .delivery-banner strong { font-size: 0.9rem; }
+    .delivery-banner small { margin-top: 2px; font-size: 0.76rem; color: var(--muted); }
 
     .btn { border: none; border-radius: 12px; padding: 11px 18px; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-green { background: var(--green); color: #fff; }
@@ -91,6 +96,7 @@
 
     .categories-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
     .cat-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .cat-icon { margin-right: 6px; font-size: 1.05rem; vertical-align: -1px; }
     .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
 
     .main-grid { display: grid; grid-template-columns: 1fr 350px; gap: 24px; align-items: start; }
@@ -174,15 +180,22 @@
           <button class="btn btn-green" onclick="selectCategory('combos')">Ver Combos</button>
           <button class="btn btn-orange" onclick="selectCategory('all')">Ver Todo el Catálogo</button>
         </div>
+        <div class="delivery-banner">
+          <span class="delivery-banner-icon" aria-hidden="true">🚚</span>
+          <span>
+            <strong>Envío gratis en Guaitarilla y alrededores</strong>
+            <small>Consulta las tarifas de otras zonas al elegir tu ubicación.</small>
+          </span>
+        </div>
       </div>
     </section>
 
     <div class="categories-bar" id="categoriesBar">
-      <button class="cat-btn active" data-cat="all">Todos</button>
-      <button class="cat-btn" data-cat="combos">Combos</button>
-      <button class="cat-btn" data-cat="carnes">Carnes</button>
-      <button class="cat-btn" data-cat="frutas">Frutas y Verduras</button>
-      <button class="cat-btn" data-cat="granero">Granero</button>
+      <button class="cat-btn active" data-cat="all"><span class="cat-icon" aria-hidden="true">🛒</span>Todos</button>
+      <button class="cat-btn" data-cat="combos"><span class="cat-icon" aria-hidden="true">🎁</span>Combos</button>
+      <button class="cat-btn" data-cat="carnes"><span class="cat-icon" aria-hidden="true">🥩</span>Carnes</button>
+      <button class="cat-btn" data-cat="frutas"><span class="cat-icon" aria-hidden="true">🥬</span>Frutas y Verduras</button>
+      <button class="cat-btn" data-cat="granero"><span class="cat-icon" aria-hidden="true">🌾</span>Granero</button>
     </div>
 
     <div class="main-grid">
