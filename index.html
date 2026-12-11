@@ -146,6 +146,9 @@
 
     .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.2s ease; z-index: 50; }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .back-to-top { position: fixed; right: 20px; bottom: 82px; z-index: 45; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--green); color: #fff; box-shadow: var(--shadow); font-size: 1.5rem; font-weight: 800; cursor: pointer; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: 0.2s ease; }
+    .back-to-top:hover { background: var(--green-dark); }
+    .back-to-top.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
 
     @media (max-width: 920px) {
       .main-grid { grid-template-columns: 1fr; }
@@ -267,6 +270,7 @@
   </main>
 
   <div class="toast" id="toast"></div>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Volver arriba" title="Volver arriba">↑</button>
   <script>
     const CATALOGO = [
       {
@@ -438,6 +442,7 @@
     const customerAddress = document.getElementById("customerAddress");
     const addressField = document.getElementById("addressField");
     const toastEl = document.getElementById("toast");
+    const backToTopButton = document.getElementById("backToTop");
 
     function formatCOP(amount) {
       return "$" + Number(amount || 0).toLocaleString("es-CO");
@@ -707,6 +712,13 @@
 
     document.querySelectorAll(".cat-btn").forEach((btn) => {
       btn.addEventListener("click", () => selectCategory(btn.dataset.cat));
+    });
+
+    window.addEventListener("scroll", () => {
+      backToTopButton.classList.toggle("show", window.scrollY > 300);
+    }, { passive: true });
+    backToTopButton.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     searchInput.addEventListener("input", (e) => {
