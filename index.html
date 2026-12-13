@@ -359,7 +359,7 @@
         <div class="summary-box" id="summaryBox">Agrega productos para generar el resumen del pedido.</div>
 
         <div class="panel-actions">
-          <button class="btn btn-green" onclick="sendWhatsApp()">Enviar a WhatsApp para tomar el pedido</button>
+          <button class="btn btn-green" id="sendOrderButton" onclick="sendWhatsApp()">Enviar a WhatsApp para tomar el pedido</button>
           <button class="btn btn-outline" onclick="copySummary()">Copiar resumen</button>
           <button class="btn btn-soft" onclick="clearCart()">Vaciar carrito</button>
         </div>
@@ -545,11 +545,14 @@
     ];
 
     const WHATSAPP_NUMBER = "573137035589";
+    // Configura la URL pública del backend del bot para habilitar el envío directo.
+    const ORDER_API_URL = "";
 
     let currentCategory = "all";
     let searchQuery = "";
     let cart = [];
     let isDeliveryDropdownOpen = false;
+    let pendingOrderRequestId = null;
 
     const productsGrid = document.getElementById("productsGrid");
     const sectionTitle = document.getElementById("sectionTitle");
@@ -576,6 +579,11 @@
     const addressField = document.getElementById("addressField");
     const toastEl = document.getElementById("toast");
     const backToTopButton = document.getElementById("backToTop");
+    const sendOrderButton = document.getElementById("sendOrderButton");
+
+    sendOrderButton.textContent = ORDER_API_URL
+      ? "Enviar pedido al negocio"
+      : "Enviar a WhatsApp para tomar el pedido";
 
     const hasInventory = CATALOGO.length > 0;
     document.getElementById("searchWrap").hidden = !hasInventory;
@@ -877,13 +885,71 @@
       });
     }
 
-    function sendWhatsApp() {
+    function createOrderRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+        const random = Math.floor(Math.random() * 16);
+        const value = character === "x" ? random : (random & 3) | 8;
+        return value.toString(16);
+      });
+    }
+
+    async function sendWhatsApp() {
       if (cart.length === 0) {
         showToast("Primero agrega algo al pedido");
         return;
       }
       if (!validateDeliverySelection()) return;
-      const encoded = encodeURIComponent(buildSummaryText());
+
+      if (ORDER_API_URL) {
+        sendOrderButton.disabled = true;
+        const originalText = sendOrderButton.textContent;
+        sendOrderButton.textContent = "Enviando pedido...";
+        try {
+          pendingOrderRequestId = pendingOrderRequestId || createOrderRequestId();
+          const response = await fetch(ORDER_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              requestId: pendingOrderRequestId,
+              items: cart.map((item) => ({ id: item.id, qty: item.qty })),
+              deliveryZone: deliveryZone.value,
+              deliveryArea: deliveryArea.value,
+              paymentMethod: paymentMethod.value,
+              customerName: customerName.value,
+              customerAddress: customerAddress.value
+            })
+          });
+          const responseText = await response.text();
+          let result;
+          try {
+            result = JSON.parse(responseText);
+          } catch (_error) {
+            throw new Error("El servidor devolvió una respuesta no válida.");
+          }
+          if (!response.ok) {
+            if (response.status === 409) pendingOrderRequestId = null;
+            throw new Error(result.error || "No se pudo enviar el pedido.");
+          }
+          if (result.ok !== true || typeof result.orderId !== "string") {
+            throw new Error("El servidor no confirmó la recepción del pedido.");
+          }
+          pendingOrderRequestId = null;
+          showToast("Pedido recibido por el negocio: " + result.orderId);
+        } catch (error) {
+          console.error("Error enviando el pedido al negocio:", error);
+          showToast(error.message || "No se pudo enviar el pedido. Intenta de nuevo.");
+        } finally {
+          sendOrderButton.disabled = false;
+          sendOrderButton.textContent = originalText;
+        }
+        return;
+      }
+
+      const message = "Hola, quiero hacer un pedido\n\n" + buildSummaryText();
+      const encoded = encodeURIComponent(message);
       const url = WHATSAPP_NUMBER
         ? "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encoded
         : "https://wa.me/?text=" + encoded;
